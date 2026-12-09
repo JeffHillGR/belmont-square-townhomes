@@ -118,6 +118,51 @@
       text-shadow: 0 2px 12px rgba(0,0,0,0.55);
     }
 
+    /* Rate buydown promo badge */
+    .buydown-badge {
+      max-width: 320px;
+      padding: 14px 18px 16px;
+      background-color: var(--accent);
+      color: var(--primary);
+      border: 2px dashed rgba(255,255,255,0.85);
+      outline: 4px solid var(--accent);
+      border-radius: 6px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      line-height: 1.25;
+      text-align: center;
+      transform: rotate(-3deg);
+      transition: transform 0.25s ease;
+    }
+    .buydown-badge:hover { transform: rotate(0deg) scale(1.04); }
+    .buydown-badge-corner {
+      top: 104px;
+      left: 32px;
+      max-width: 340px;
+      transform: rotate(-6deg);
+    }
+    .buydown-tag {
+      display: inline-block;
+      background-color: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 3px;
+      margin-bottom: 8px;
+    }
+    .buydown-head {
+      display: block;
+      font-size: 19px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .buydown-sub {
+      display: block;
+      font-size: 15px;
+    }
+
     /* Contact */
     .contact-reel {
       background-color: #b0bec5;
@@ -230,7 +275,17 @@
     <video class="reel-video active" src="Belmont Hero 3 Trim Web.mp4" autoplay muted playsinline poster="Belmont Hero 3 Poster.jpg" aria-hidden="true"></video>
     <video class="reel-video" muted playsinline preload="none" aria-hidden="true"></video>
     <div class="hero-overlay"></div>
+    <a href="#contact" onclick="selectBuydown(); trackCTA('Hero - Rate Buydown Banner')" class="buydown-badge buydown-badge-corner hidden md:block absolute z-20 sans">
+      <span class="buydown-tag">Exclusive Offer</span>
+      <span class="buydown-head">Ask about our rate&#8209;buydown program.</span>
+      <span class="buydown-sub">Get up to a <strong>full percentage point</strong> below current mortgage rates*</span>
+    </a>
     <div class="relative z-10 max-w-6xl mx-auto px-6 py-20 text-center">
+      <a href="#contact" onclick="selectBuydown(); trackCTA('Hero - Rate Buydown Banner')" class="buydown-badge md:hidden block sans mx-auto mb-8">
+        <span class="buydown-tag">Exclusive Offer</span>
+        <span class="buydown-head">Ask about our rate&#8209;buydown program.</span>
+        <span class="buydown-sub">Get up to a <strong>full percentage point</strong> below current mortgage rates*</span>
+      </a>
       <p class="section-label mb-3" style="color: #fff;">Now Taking Reservations for 2027 Move-Ins</p>
       <h1 class="text-4xl md:text-6xl font-bold text-white leading-tight mb-4">
         Welcome<br>to the<br>Neighborhood.
@@ -607,6 +662,7 @@
             <option value="">Select an option...</option>
             <option value="2-bedroom">2 Bedrooms</option>
             <option value="3-bedroom">3 Bedrooms</option>
+            <option value="rate-buydown">Rate Buydown Program</option>
             <option value="not-sure">Not sure yet — tell me more</option>
           </select>
         </div>
@@ -618,6 +674,7 @@
           Send My Inquiry
         </button>
         <p id="form-status" class="text-center text-sm hidden"></p>
+        <p class="text-xs text-gray-500">* Rate buydown is subject to lender approval, qualification, and program terms and availability. Ask us for details.</p>
       </form>
     </div>
   </section>
@@ -886,6 +943,11 @@ function closeLightbox() {
     function trackCTA(label) {
       const field = document.getElementById('cta_source');
       if (field) field.value = label;
+    }
+
+    function selectBuydown() {
+      const select = document.querySelector('#inquiry-form select[name="interest"]');
+      if (select) select.value = 'rate-buydown';
     }
 
     async function submitForm(e) {
