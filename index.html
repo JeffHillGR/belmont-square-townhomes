@@ -164,12 +164,35 @@
     }
     .lightbox-arrow:hover { background-color: rgba(0,0,0,0.85); }
     .lightbox-img {
-      max-height: 85vh;
+      max-height: calc(100vh - 80px);
       max-width: 92vw;
     }
     /* Leave room beside the image for the arrows on larger screens */
     @media (min-width: 768px) {
       .lightbox-img { max-width: min(calc(100vw - 140px), 1400px); }
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 12px;
+      right: 20px;
+      z-index: 1;
+      color: #fff;
+      font-size: 36px;
+      line-height: 1;
+      font-weight: 300;
+    }
+    .lightbox-close:hover { color: #d1d5db; }
+    .lightbox-arrow { position: fixed; }
+    /* Tall images (floor plans) can be clicked to zoom to full width and scrolled */
+    .lightbox-img.zoomable { cursor: zoom-in; }
+    #lightbox.zoomed { align-items: flex-start; padding: 24px 0; }
+    #lightbox.zoomed .lightbox-img {
+      max-height: none;
+      width: min(92vw, 1100px);
+      cursor: zoom-out;
+    }
+    @media (min-width: 768px) {
+      #lightbox.zoomed .lightbox-img { width: min(calc(100vw - 140px), 1100px); }
     }
 
     /* Rate buydown promo badge */
@@ -512,7 +535,7 @@
         <div class="plan-card bg-white rounded-xl overflow-hidden">
           <!-- Floor plan preview - always visible -->
           <div class="bg-white p-3">
-            <img src="1-2BR-Belmont-Square-Floorplans.png" alt="2 Bedroom Floor Plan" class="w-full object-contain cursor-zoom-in hover:opacity-80 transition" style="max-height: 280px;" onclick="openLightbox('1-2BR-Belmont-Square-Floorplans.png', '2 Bedroom Floor Plan')">
+            <img src="1-2BR-Belmont-Square-Floorplans.png" alt="2 Bedroom Floor Plan" class="w-full object-contain cursor-zoom-in hover:opacity-80 transition" style="max-height: 620px;" onclick="openLightbox('1-2BR-Belmont-Square-Floorplans.png', '2 Bedroom Floor Plan')">
           </div>
           <button onclick="togglePlan('plan-a')" class="w-full p-5 text-left">
             <div class="flex items-center justify-between mb-3">
@@ -558,7 +581,7 @@
         <div class="plan-card bg-white rounded-xl overflow-hidden">
           <!-- Floor plan preview - always visible -->
           <div class="bg-white p-3">
-            <img src="2-3BR-Belmont-Square-Floorplans.png" alt="3 Bedroom Floor Plan" class="w-full object-contain cursor-zoom-in hover:opacity-80 transition" style="max-height: 280px;" onclick="openLightbox('2-3BR-Belmont-Square-Floorplans.png', '3 Bedroom Floor Plan')">
+            <img src="2-3BR-Belmont-Square-Floorplans.png" alt="3 Bedroom Floor Plan" class="w-full object-contain cursor-zoom-in hover:opacity-80 transition" style="max-height: 620px;" onclick="openLightbox('2-3BR-Belmont-Square-Floorplans.png', '3 Bedroom Floor Plan')">
           </div>
           <button onclick="togglePlan('plan-b')" class="w-full p-5 text-left">
             <div class="flex items-center justify-between mb-3">
@@ -800,11 +823,12 @@
   </div>
 
   <!-- Lightbox -->
-  <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80" onclick="closeLightbox()">
+  <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 overflow-y-auto" onclick="closeLightbox()">
+    <button onclick="event.stopPropagation(); closeLightbox()" class="lightbox-close" aria-label="Close">&times;</button>
     <div class="relative flex flex-col items-center mx-4" onclick="event.stopPropagation()">
-      <button onclick="closeLightbox()" class="absolute -top-10 right-0 text-white text-3xl font-light hover:text-gray-300">&times;</button>
       <p id="lightbox-label" class="text-white text-center sans text-sm mb-2"></p>
-      <img id="lightbox-img" src="" alt="" class="lightbox-img w-auto h-auto rounded-lg shadow-2xl">
+      <img id="lightbox-img" src="" alt="" class="lightbox-img w-auto h-auto rounded-lg shadow-2xl" onclick="toggleLightboxZoom()" onload="updateLightboxZoomable()">
+      <p id="lightbox-zoom-hint" class="text-white/70 text-center sans text-xs mt-2" style="display:none;">Click the plan to zoom in</p>
     </div>
     <button id="lightbox-prev" onclick="event.stopPropagation(); stepLightbox(-1)" class="lightbox-arrow" style="left: 12px;" aria-label="Previous image">&#8249;</button>
     <button id="lightbox-next" onclick="event.stopPropagation(); stepLightbox(1)" class="lightbox-arrow" style="right: 12px;" aria-label="Next image">&#8250;</button>
@@ -888,7 +912,27 @@
       lb.classList.add('flex');
     }
 
+    function setLightboxZoom(on) {
+      const lb = document.getElementById('lightbox');
+      lb.classList.toggle('zoomed', on);
+      lb.scrollTop = 0;
+      document.getElementById('lightbox-zoom-hint').textContent = on ? 'Click the plan to zoom out' : 'Click the plan to zoom in';
+    }
+
+    function updateLightboxZoomable() {
+      const img = document.getElementById('lightbox-img');
+      const zoomable = img.naturalHeight > img.naturalWidth;
+      img.classList.toggle('zoomable', zoomable);
+      document.getElementById('lightbox-zoom-hint').style.display = zoomable ? '' : 'none';
+    }
+
+    function toggleLightboxZoom() {
+      if (!document.getElementById('lightbox-img').classList.contains('zoomable')) return;
+      setLightboxZoom(!document.getElementById('lightbox').classList.contains('zoomed'));
+    }
+
     function showLightboxItem() {
+      setLightboxZoom(false);
       const item = lightboxItems[lightboxIndex];
       document.getElementById('lightbox-img').src = item.src;
       document.getElementById('lightbox-label').textContent = item.label;
