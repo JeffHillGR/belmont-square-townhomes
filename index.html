@@ -118,6 +118,35 @@
       text-shadow: 0 2px 12px rgba(0,0,0,0.55);
     }
 
+    /* Interior rendering grid */
+    .render-tile {
+      position: relative;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+      cursor: zoom-in;
+    }
+    .render-tile img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .render-tile:hover img { transform: scale(1.04); }
+    .render-tile span {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      background-color: rgba(30,58,95,0.85);
+      color: #fff;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
     /* Rate buydown promo badge */
     .buydown-badge {
       max-width: 320px;
@@ -421,11 +450,34 @@
   <section id="floor-plans" class="py-16 px-6" style="background-color: var(--light-bg);">
     <div class="max-w-6xl mx-auto">
       <div class="text-center mb-12">
-        <h2 class="text-3xl md:text-4xl font-bold" style="color: var(--primary);">Floor Plans</h2>
+        <h2 class="text-3xl md:text-4xl font-bold" style="color: var(--primary);">Floor Plan Renderings</h2>
       </div>
-      <!-- Front Elevation Image -->
-      <div class="max-w-3xl mx-auto mb-10 rounded-xl overflow-hidden shadow-md">
-        <img src="Belmont Square Front elevations full color - 7-17-26.png" alt="Belmont Square Townhomes Front Elevation" class="w-full h-auto object-cover">
+      <!-- Interior Renderings + Front Elevation -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto mb-10">
+        <div class="render-tile" onclick="openLightbox('Interior Living Room 2.jpg', 'Living Room')">
+          <img src="Interior Living Room 2.jpg" alt="Belmont Square living room rendering" loading="lazy">
+          <span>Living Room</span>
+        </div>
+        <div class="render-tile" onclick="openLightbox('Interior Kitchen 2.jpg', 'Kitchen')">
+          <img src="Interior Kitchen 2.jpg" alt="Belmont Square kitchen rendering" loading="lazy">
+          <span>Kitchen</span>
+        </div>
+        <div class="render-tile" onclick="openLightbox('Interior Owners Suite.jpg', 'Owners Suite')">
+          <img src="Interior Owners Suite.jpg" alt="Belmont Square owners suite rendering" loading="lazy">
+          <span>Owners Suite</span>
+        </div>
+        <div class="render-tile" onclick="openLightbox('Interior Owners Bath.jpg', 'Owners Bath')">
+          <img src="Interior Owners Bath.jpg" alt="Belmont Square owners bath rendering" loading="lazy">
+          <span>Owners Bath</span>
+        </div>
+        <div class="render-tile" onclick="openLightbox('Interior 2nd Bedroom.jpg', '2nd Bedroom')">
+          <img src="Interior 2nd Bedroom.jpg" alt="Belmont Square second bedroom rendering" loading="lazy">
+          <span>2nd Bedroom</span>
+        </div>
+        <div class="render-tile" onclick="openLightbox('Front Elevation.jpg', 'Front Elevation')">
+          <img src="Front Elevation.jpg" alt="Belmont Square Townhomes front elevation" loading="lazy">
+          <span>Front Elevation</span>
+        </div>
       </div>
 
       <!-- Floor Plan Cards -->
@@ -724,10 +776,10 @@
 
   <!-- Lightbox -->
   <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80" onclick="closeLightbox()">
-    <div class="relative max-w-xl w-full mx-4" onclick="event.stopPropagation()">
+    <div class="relative flex flex-col items-center mx-4" onclick="event.stopPropagation()">
       <button onclick="closeLightbox()" class="absolute -top-10 right-0 text-white text-3xl font-light hover:text-gray-300">&times;</button>
       <p id="lightbox-label" class="text-white text-center sans text-sm mb-2"></p>
-      <img id="lightbox-img" src="" alt="" class="w-auto h-auto rounded-lg shadow-2xl" style="max-height: 92vh; max-width: 92vw;">
+      <img id="lightbox-img" src="" alt="" class="w-auto h-auto rounded-lg shadow-2xl" style="max-height: 85vh; max-width: min(92vw, 1400px);">
     </div>
   </div>
 
