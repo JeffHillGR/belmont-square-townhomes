@@ -147,6 +147,31 @@
       font-weight: bold;
     }
 
+    .lightbox-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      background-color: rgba(0,0,0,0.55);
+      color: #fff;
+      font-size: 34px;
+      line-height: 44px;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    .lightbox-arrow:hover { background-color: rgba(0,0,0,0.85); }
+    .lightbox-img {
+      max-height: 85vh;
+      max-width: 92vw;
+    }
+    /* Leave room beside the image for the arrows on larger screens */
+    @media (min-width: 768px) {
+      .lightbox-img { max-width: min(calc(100vw - 140px), 1400px); }
+    }
+
     /* Rate buydown promo badge */
     .buydown-badge {
       max-width: 320px;
@@ -453,7 +478,7 @@
         <h2 class="text-3xl md:text-4xl font-bold" style="color: var(--primary);">Floor Plan Renderings</h2>
       </div>
       <!-- Interior Renderings + Front Elevation -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto mb-10">
+      <div data-gallery class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto mb-10">
         <div class="render-tile" onclick="openLightbox('Interior Living Room 2.jpg', 'Living Room')">
           <img src="Interior Living Room 2.jpg" alt="Belmont Square living room rendering" loading="lazy">
           <span>Living Room</span>
@@ -481,7 +506,7 @@
       </div>
 
       <!-- Floor Plan Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+      <div data-gallery class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
 
         <!-- 2 Bed / 2.5 Bath -->
         <div class="plan-card bg-white rounded-xl overflow-hidden">
@@ -578,7 +603,7 @@
       </div> <!-- end floor plan cards -->
 
       <!-- Site Plan + Construction Update -->
-      <div class="max-w-5xl mx-auto mt-12 grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
+      <div data-gallery class="max-w-5xl mx-auto mt-12 grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
         <div>
           <h3 class="text-xl font-bold text-center mb-6" style="color: var(--primary);">Belmont Square Community Layout</h3>
           <div class="rounded-xl overflow-hidden shadow-md cursor-zoom-in" onclick="openLightbox('2-web-or-mls-Site Plan 2.png', 'Site Plan')">
@@ -779,8 +804,10 @@
     <div class="relative flex flex-col items-center mx-4" onclick="event.stopPropagation()">
       <button onclick="closeLightbox()" class="absolute -top-10 right-0 text-white text-3xl font-light hover:text-gray-300">&times;</button>
       <p id="lightbox-label" class="text-white text-center sans text-sm mb-2"></p>
-      <img id="lightbox-img" src="" alt="" class="w-auto h-auto rounded-lg shadow-2xl" style="max-height: 85vh; max-width: min(92vw, 1400px);">
+      <img id="lightbox-img" src="" alt="" class="lightbox-img w-auto h-auto rounded-lg shadow-2xl">
     </div>
+    <button id="lightbox-prev" onclick="event.stopPropagation(); stepLightbox(-1)" class="lightbox-arrow" style="left: 12px;" aria-label="Previous image">&#8249;</button>
+    <button id="lightbox-next" onclick="event.stopPropagation(); stepLightbox(1)" class="lightbox-arrow" style="right: 12px;" aria-label="Next image">&#8250;</button>
   </div>
 
   <!-- Video Modal -->
@@ -839,13 +866,62 @@
   </footer>
 
   <script>
+    // Images inside a [data-gallery] container can be stepped through in the lightbox
+    let lightboxItems = [];
+    let lightboxIndex = 0;
+
+    function lightboxTriggers(root) {
+      return [...root.querySelectorAll('[onclick*="openLightbox("]')].map(el => {
+        const m = el.getAttribute('onclick').match(/openLightbox\('([^']*)',\s*'([^']*)'\)/);
+        return m && { el, src: m[1], label: m[2] };
+      }).filter(Boolean);
+    }
+
     function openLightbox(src, label) {
-      document.getElementById('lightbox-img').src = src;
-      document.getElementById('lightbox-label').textContent = label;
+      const trigger = lightboxTriggers(document).find(t => t.src === src);
+      const gallery = trigger && trigger.el.closest('[data-gallery]');
+      lightboxItems = gallery ? lightboxTriggers(gallery) : [{ src, label }];
+      lightboxIndex = Math.max(0, lightboxItems.findIndex(t => t.src === src));
+      showLightboxItem();
       const lb = document.getElementById('lightbox');
       lb.classList.remove('hidden');
       lb.classList.add('flex');
     }
+
+    function showLightboxItem() {
+      const item = lightboxItems[lightboxIndex];
+      document.getElementById('lightbox-img').src = item.src;
+      document.getElementById('lightbox-label').textContent = item.label;
+      const multiple = lightboxItems.length > 1;
+      document.getElementById('lightbox-prev').style.display = multiple ? '' : 'none';
+      document.getElementById('lightbox-next').style.display = multiple ? '' : 'none';
+    }
+
+    function stepLightbox(dir) {
+      if (lightboxItems.length < 2) return;
+      lightboxIndex = (lightboxIndex + dir + lightboxItems.length) % lightboxItems.length;
+      showLightboxItem();
+    }
+
+    function lightboxOpen() {
+      return !document.getElementById('lightbox').classList.contains('hidden');
+    }
+
+    document.addEventListener('keydown', e => {
+      if (!lightboxOpen()) return;
+      if (e.key === 'ArrowRight') stepLightbox(1);
+      if (e.key === 'ArrowLeft') stepLightbox(-1);
+    });
+
+    // Swipe left/right on phones
+    let lightboxTouchX = null;
+    document.getElementById('lightbox').addEventListener('touchstart', e => { lightboxTouchX = e.touches[0].clientX; }, { passive: true });
+    document.getElementById('lightbox').addEventListener('touchend', e => {
+      if (lightboxTouchX === null) return;
+      const dx = e.changedTouches[0].clientX - lightboxTouchX;
+      lightboxTouchX = null;
+      if (Math.abs(dx) > 50) stepLightbox(dx < 0 ? 1 : -1);
+    });
 
 function toggleRentVsOwn() {
   const panel = document.getElementById('rvo-panel');
