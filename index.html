@@ -195,15 +195,14 @@
       #lightbox.zoomed .lightbox-img { width: min(calc(100vw - 140px), 1100px); }
     }
 
-    /* Rate buydown promo badge */
+    /* Hero promo badge: construction-barricade frame */
     .buydown-badge {
       max-width: 320px;
       padding: 14px 18px 16px;
-      background-color: var(--accent);
       color: var(--primary);
-      border: 2px dashed rgba(255,255,255,0.85);
-      outline: 4px solid var(--accent);
-      border-radius: 6px;
+      border: 4px solid var(--primary);
+      border-radius: 4px;
+      background-color: var(--accent);
       box-shadow: 0 10px 28px rgba(0,0,0,0.45);
       line-height: 1.25;
       text-align: center;
@@ -211,6 +210,44 @@
       transition: transform 0.25s ease;
     }
     .buydown-badge:hover { transform: rotate(0deg) scale(1.04); }
+    /* Tower crane holding the promo sign (xl screens) */
+    .crane-promo {
+      position: absolute;
+      top: 72px;
+      left: 0;
+      width: 400px;
+      height: 620px;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .crane-frame { position: absolute; top: 0; left: 0; }
+    .crane-load {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 400px;
+      transform-origin: 200px 61px;
+      animation: crane-sway 5s ease-in-out infinite alternate;
+    }
+    .crane-load > svg { position: absolute; top: 0; left: 0; }
+    .crane-sign {
+      position: absolute;
+      top: 214px;
+      left: 25px;
+      width: 350px;
+      max-width: none;
+      transform: none;
+      pointer-events: auto;
+    }
+    .crane-sign:hover { transform: scale(1.04); }
+    @keyframes crane-sway {
+      from { transform: rotate(-1.5deg); }
+      to { transform: rotate(1.5deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .crane-load { animation: none; }
+    }
+
     .buydown-badge-corner {
       top: 104px;
       left: 32px;
@@ -352,16 +389,28 @@
     <video class="reel-video active" src="Belmont Hero 3 Trim Web.mp4" autoplay muted playsinline poster="Belmont Hero 3 Poster.jpg" aria-hidden="true"></video>
     <video class="reel-video" muted playsinline preload="none" aria-hidden="true"></video>
     <div class="hero-overlay"></div>
-    <a href="#contact" onclick="selectBuydown(); trackCTA('Hero - Rate Buydown Banner')" class="buydown-badge buydown-badge-corner hidden md:block absolute z-20 sans">
-      <span class="buydown-tag">Exclusive Offer</span>
-      <span class="buydown-head">Ask about our rate&#8209;buydown program.</span>
-      <span class="buydown-sub">Get up to a <strong>full percentage point</strong> below current mortgage rates*</span>
+    <a href="#contact" onclick="selectInterest('pre-construction'); trackCTA('Hero - Pre-Construction Special Banner')" class="buydown-badge buydown-badge-corner hidden md:block xl:hidden absolute z-20 sans">
+      <span class="buydown-tag"><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="display:inline-block; vertical-align:-1px; margin-right:6px;"><path d="M4 15a8 8 0 0 1 6-7.75V6h4v1.25A8 8 0 0 1 20 15z"/><rect x="2" y="15.5" width="20" height="3" rx="1.5"/></svg>Pre&#8209;Construction Special</span>
+      <span class="buydown-head">Buy a pre&#8209;finished townhome</span>
+      <span class="buydown-sub">starting at <strong>$399,000</strong></span>
     </a>
+    <!-- Crane holding the promo sign (wide screens) -->
+    <div class="crane-promo hidden xl:block">
+      <svg class="crane-frame" aria-hidden="true" width="400" height="620" viewBox="0 0 400 620"><path d="M8 40L17 6L26 40" stroke="#c8a96e" stroke-width="3" fill="none"/><path d="M17 6L240 40M17 6L-40 40" stroke="#c8a96e" stroke-width="1.4"/><path d="M8 40V620M26 40V620" stroke="#c8a96e" stroke-width="3"/><path d="M8 40 L26 58 L8 76 L26 94 L8 112 L26 130 L8 148 L26 166 L8 184 L26 202 L8 220 L26 238 L8 256 L26 274 L8 292 L26 310 L8 328 L26 346 L8 364 L26 382 L8 400 L26 418 L8 436 L26 454 L8 472 L26 490 L8 508 L26 526 L8 544 L26 562 L8 580 L26 598 L8 616" stroke="#c8a96e" stroke-width="1.6" fill="none"/><path d="M8 40H340M26 54H340M340 40V54" stroke="#c8a96e" stroke-width="3"/><path d="M26 54 L40 40 L54 54 L68 40 L82 54 L96 40 L110 54 L124 40 L138 54 L152 40 L166 54 L180 40 L194 54 L208 40 L222 54 L236 40 L250 54 L264 40 L278 54 L292 40 L306 54 L320 40 L334 54" stroke="#c8a96e" stroke-width="1.6" fill="none"/><rect x="26" y="54" width="22" height="20" fill="#1e3a5f"/><rect x="31" y="58" width="12" height="8" fill="#eef2f8"/><rect x="189" y="54" width="22" height="7" fill="#1e3a5f"/></svg>
+      <div class="crane-load">
+        <svg aria-hidden="true" width="400" height="216" viewBox="0 0 400 216"><g fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="4.5"><path d="M200 61V150"/><path d="M200 176L42 216M200 176L358 216"/></g><g fill="none" stroke="#1e3a5f" stroke-width="2"><path d="M200 61V150"/><path d="M200 176L42 216M200 176L358 216"/></g><rect x="190" y="150" width="20" height="14" rx="2" fill="#1e3a5f"/><rect x="190" y="155" width="20" height="4" fill="#c8a96e"/><path d="M200 164v6c-8 0-9 12 0 12c6 0 7-6 4-8" fill="none" stroke="#c8a96e" stroke-width="3.5" stroke-linecap="round"/></svg>
+        <a href="#contact" onclick="selectInterest('pre-construction'); trackCTA('Hero - Pre-Construction Special Banner')" class="buydown-badge crane-sign sans">
+          <span class="buydown-tag"><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="display:inline-block; vertical-align:-1px; margin-right:6px;"><path d="M4 15a8 8 0 0 1 6-7.75V6h4v1.25A8 8 0 0 1 20 15z"/><rect x="2" y="15.5" width="20" height="3" rx="1.5"/></svg>Pre&#8209;Construction Special</span>
+          <span class="buydown-head">Buy a pre&#8209;finished townhome</span>
+          <span class="buydown-sub">starting at <strong>$399,000</strong></span>
+        </a>
+      </div>
+    </div>
     <div class="relative z-10 max-w-6xl mx-auto px-6 py-20 text-center">
-      <a href="#contact" onclick="selectBuydown(); trackCTA('Hero - Rate Buydown Banner')" class="buydown-badge md:hidden block sans mx-auto mb-8">
-        <span class="buydown-tag">Exclusive Offer</span>
-        <span class="buydown-head">Ask about our rate&#8209;buydown program.</span>
-        <span class="buydown-sub">Get up to a <strong>full percentage point</strong> below current mortgage rates*</span>
+      <a href="#contact" onclick="selectInterest('pre-construction'); trackCTA('Hero - Pre-Construction Special Banner')" class="buydown-badge md:hidden block sans mx-auto mb-8">
+        <span class="buydown-tag"><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="display:inline-block; vertical-align:-1px; margin-right:6px;"><path d="M4 15a8 8 0 0 1 6-7.75V6h4v1.25A8 8 0 0 1 20 15z"/><rect x="2" y="15.5" width="20" height="3" rx="1.5"/></svg>Pre&#8209;Construction Special</span>
+        <span class="buydown-head">Buy a pre&#8209;finished townhome</span>
+        <span class="buydown-sub">starting at <strong>$399,000</strong></span>
       </a>
       <p class="section-label mb-3" style="color: #fff;">Now Taking Reservations for 2027 Move-Ins</p>
       <h1 class="text-4xl md:text-6xl font-bold text-white leading-tight mb-4">
@@ -762,6 +811,7 @@
             <option value="">Select an option...</option>
             <option value="2-bedroom">2 Bedrooms</option>
             <option value="3-bedroom">3 Bedrooms</option>
+            <option value="pre-construction">Pre-Construction Special</option>
             <option value="rate-buydown">Rate Buydown Program</option>
             <option value="not-sure">Not sure yet — tell me more</option>
           </select>
@@ -774,7 +824,6 @@
           Send My Inquiry
         </button>
         <p id="form-status" class="text-center text-sm hidden"></p>
-        <p class="text-xs text-gray-500">* Rate buydown is subject to lender approval, qualification, and program terms and availability. Ask us for details.</p>
       </form>
     </div>
   </section>
@@ -1117,9 +1166,9 @@ function closeLightbox() {
       if (field) field.value = label;
     }
 
-    function selectBuydown() {
+    function selectInterest(value) {
       const select = document.querySelector('#inquiry-form select[name="interest"]');
-      if (select) select.value = 'rate-buydown';
+      if (select) select.value = value;
     }
 
     async function submitForm(e) {
